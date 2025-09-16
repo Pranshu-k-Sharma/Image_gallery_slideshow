@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSS Gallery & Slideshow</title>
+    <style>
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #0b0c10;
+  --surface: #0f1117;
+  --text: #e9eef5;
+  --muted: #a7b0be;
+  --accent: #ff4d4d;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  background: radial-gradient(1200px 700px at 10% 10%, #01493d, #0b0c10);
+  color: var(--text);
+}
+
+header { padding: 40px 24px 8px; text-align: center; }
+header h1 { margin: 0 0 8px; font-weight: 700; }
+header .lead { margin: 0; color: var(--muted); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; }
+section { margin-top: 28px; }
+section h2 { margin: 8px 0 14px; font-size: 1.15rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+
+/* Gallery grid */
+.gallery-section .thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.thumb { 
+  display: block; 
+  border-radius: 12px; 
+  overflow: hidden; 
+  background: var(--surface); 
+  outline: none; 
+  position: relative;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.1s ease, filter .35s ease, box-shadow .35s ease;
+}
+
+.thumb:hover img, .thumb:focus img {
+  transform: scale(1.03);
+  filter: saturate(1.08);
+  box-shadow: 0 14px 34px rgba(255, 0, 0, 0.35);
+}
+
+/* Hover caption effect */
+.thumb::after {
+  content: attr(data-caption);
+  position: absolute;
+  bottom: -40px;
+  left: 0;
+  width: 100%;
+  background: rgba(0,0,0,0.65);
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 8px;
+  text-align: center;
+  transition: bottom 0.35s ease, opacity 0.35s ease;
+  opacity: 0;
+}
+
+.thumb:hover::after {
+  bottom: 0;
+  opacity: 1;
+}
+
+/* CSS-only Lightbox using :target */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 2vw, 30px);
+  background: rgba(0, 0, 0, .92);
+  z-index: 1000;
+}
+.lightbox:target { display: flex; }
+
+.lightbox img {
+  max-width: 98vw;   /* enlarged */
+  max-height: 95vh;  /* enlarged */
+  border-radius: 14px;
+  box-shadow: 0 25px 90px rgba(0, 0, 0, .75);
+  animation: zoomIn .4s ease;
+}
+@keyframes zoomIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.lightbox__backdrop { position: absolute; inset: 0; }
+.lightbox__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 28px;
+  line-height: 1;
+  background: rgba(0, 0, 0, .4);
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+.lightbox__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  text-decoration: none;
+  font-size: 44px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, .35);
+  border-radius: 10px;
+}
+.lightbox__prev { left: 16px; }
+.lightbox__next { right: 16px; }
+
+/* Slideshow - CSS-only cross-fade */
+.slideshow-section .slideshow {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .25);
+}
+.slides { position: relative; width: 100%; height: 100%; }
+.slides figure {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  animation: fadeSlide 25s infinite;
+}
+
+.slides figure:nth-child(1) { animation-delay: 0s; }
+.slides figure:nth-child(2) { animation-delay: 5s; }
+.slides figure:nth-child(3) { animation-delay: 10s; }
+.slides figure:nth-child(4) { animation-delay: 15s; }
+.slides figure:nth-child(5) { animation-delay: 20s; }
+
+@keyframes fadeSlide {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  20% { opacity: 1; }
+  24% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.slides img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slides figure { animation: none; opacity: 1; }
+}
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Lenscape</h1>
+      <p class="lead">Turning moments into timeless frames.</p>
+    </header>
+
+    <main>
+      <section class="gallery-section" aria-label="Image Gallery">
+        <h2>Image Gallery</h2>
+        <div class="thumbs">
+          <a class="thumb" href="#photo-1" data-caption="Mountain River"><img src="https://fastly.picsum.photos/id/450/4288/2848.jpg?hmac=z5F4ae5WsMGGD0g8pfAXTRkiO5xI_KLb2jH5zP-w_rs" alt="Mountain river" /></a>
+          <a class="thumb" href="#photo-2" data-caption="Black Dog"><img src="https://fastly.picsum.photos/id/237/200/300.jpg?hmac=TmmQSbShHz9CdQm0NkEjx1Dyh_Y984R9LpNrpvH2D_U" alt="Black Dog" /></a>
+          <a class="thumb" href="#photo-3" data-caption="Snow Mountains"><img src="https://fastly.picsum.photos/id/29/4000/2670.jpg?hmac=rCbRAl24FzrSzwlR5tL-Aqzyu5tX_PA95VJtnUXegGU" alt="Snow Mountains" /></a>
+          <a class="thumb" href="#photo-4" data-caption="Sakura"><img src="https://fastly.picsum.photos/id/25/5000/3333.jpg?hmac=yCz9LeSs-i72Ru0YvvpsoECnCTxZjzGde805gWrAHkM" alt="Sakura" /></a>
+          <a class="thumb" href="#photo-5" data-caption="Stars"><img src="https://fastly.picsum.photos/id/120/4928/3264.jpg?hmac=i-8mkfKj_gRyQt9ZJVhbIBXbtIBNcsbI_gwNe_39vus" alt="Stars" /></a>
+          <a class="thumb" href="#photo-6" data-caption="Morning glory"><img src="https://fastly.picsum.photos/id/152/3888/2592.jpg?hmac=M1xv1MzO9xjf5-tz1hGR9bQpNt973ANkqfEVDW0-WYU" alt="Morning glory" /></a>
+        </div>
+
+        <!-- Lightboxes -->
+        <div class="lightbox" id="photo-1">
+          <a href="#" class="lightbox__backdrop"></a>
+          <img src="https://fastly.picsum.photos/id/450/4288/2848.jpg?hmac=z5F4ae5WsMGGD0g8pfAXTRkiO5xI_KLb2jH5zP-w_rs" alt="Mountain river">
+          <a href="#" class="lightbox__close">&times;</a>
+          <a href="#photo-6" class="lightbox__nav lightbox__prev">&#10094;</a>
+          <a href="#photo-2" class="lightbox__nav lightbox__next">&#10095;</a>
+        </div>
+
+        <div class="lightbox" id="photo-2">
+          <a href="#" class="lightbox__backdrop"></a>
+          <img src="https://fastly.picsum.photos/id/237/200/300.jpg?hmac=TmmQSbShHz9CdQm0NkEjx1Dyh_Y984R9LpNrpvH2D_U" alt="Black Dog">
+          <a href="#" class="lightbox__close">&times;</a>
+          <a href="#photo-1" class="lightbox__nav lightbox__prev">&#10094;</a>
+          <a href="#photo-3" class="lightbox__nav lightbox__next">&#10095;</a>
+        </div>
+
+        <div class="lightbox" id="photo-3">
+          <a href="#" class="lightbox__backdrop"></a>
+          <img src="https://fastly.picsum.photos/id/29/4000/2670.jpg?hmac=rCbRAl24FzrSzwlR5tL-Aqzyu5tX_PA95VJtnUXegGU" alt="Snow Mountains">
+          <a href="#" class="lightbox__close">&times;</a>
+          <a href="#photo-2" class="lightbox__nav lightbox__prev">&#10094;</a>
+          <a href="#photo-4" class="lightbox__nav lightbox__next">&#10095;</a>
+        </div>
+
+        <div class="lightbox" id="photo-4">
+          <a href="#" class="lightbox__backdrop"></a>
+          <img src="https://fastly.picsum.photos/id/25/5000/3333.jpg?hmac=yCz9LeSs-i72Ru0YvvpsoECnCTxZjzGde805gWrAHkM" alt="Sakura">
+          <a href="#" class="lightbox__close">&times;</a>
+          <a href="#photo-3" class="lightbox__nav lightbox__prev">&#10094;</a>
+          <a href="#photo-5" class="lightbox__nav lightbox__next">&#10095;</a>
+        </div>
+
+        <div class="lightbox" id="photo-5">
+          <a href="#" class="lightbox__backdrop"></a>
+          <img src="https://fastly.picsum.photos/id/120/4928/3264.jpg?hmac=i-8mkfKj_gRyQt9ZJVhbIBXbtIBNcsbI_gwNe_39vus" alt="Stars">
+          <a href="#" class="lightbox__close">&times;</a>
+          <a href="#photo-4" class="lightbox__nav lightbox__prev">&#10094;</a>
+          <a href="#photo-6" class="lightbox__nav lightbox__next">&#10095;</a>
+        </div>
+
+        <div class="lightbox" id="photo-6">
+          <a href="#" class="lightbox__backdrop"></a>
+          <img src="https://fastly.picsum.photos/id/152/3888/2592.jpg?hmac=M1xv1MzO9xjf5-tz1hGR9bQpNt973ANkqfEVDW0-WYU" alt="Morning glory">
+          <a href="#" class="lightbox__close">&times;</a>
+          <a href="#photo-5" class="lightbox__nav lightbox__prev">&#10094;</a>
+          <a href="#photo-1" class="lightbox__nav lightbox__next">&#10095;</a>
+        </div>
+      </section>
+
+      <section class="slideshow-section" aria-label="Image Slideshow">
+        <h2>Auto Slideshow</h2>
+        <div class="slideshow">
+          <div class="slides">
+            <figure><img src="https://fastly.picsum.photos/id/450/4288/2848.jpg?hmac=z5F4ae5WsMGGD0g8pfAXTRkiO5xI_KLb2jH5zP-w_rs" alt="Mountain river" /></figure>
+            <figure><img src="https://fastly.picsum.photos/id/29/4000/2670.jpg?hmac=rCbRAl24FzrSzwlR5tL-Aqzyu5tX_PA95VJtnUXegGU" alt="Snow Mountains" /></figure>
+            <figure><img src="https://fastly.picsum.photos/id/25/5000/3333.jpg?hmac=yCz9LeSs-i72Ru0YvvpsoECnCTxZjzGde805gWrAHkM" alt="Sakura" /></figure>
+            <figure><img src="https://fastly.picsum.photos/id/120/4928/3264.jpg?hmac=i-8mkfKj_gRyQt9ZJVhbIBXbtIBNcsbI_gwNe_39vus" alt="Stars" /></figure>
+            <figure><img src="https://fastly.picsum.photos/id/152/3888/2592.jpg?hmac=M1xv1MzO9xjf5-tz1hGR9bQpNt973ANkqfEVDW0-WYU" alt="Morning glory" /></figure>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
